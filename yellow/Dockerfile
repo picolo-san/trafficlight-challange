@@ -26,6 +26,6 @@ COPY ./package.json /app/
 RUN npm install
 COPY ./app.js /app/
 COPY ./index.pug /app/views/
-COPY ./favicon.ico /app/
+COPY ./favicon.ico /app/views/
 EXPOSE 80
 CMD [ "node", "app.js" ]
