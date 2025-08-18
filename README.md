@@ -149,3 +149,88 @@ Distributed under the MIT License. See `LICENSE` for more information.
 [medium-url]: https://hayk96.medium.com
 [stackoverflow-shield]: https://img.shields.io/badge/-Stackoverflow-black.svg?style=for-the-badge&logo=stackoverflow&colorB=555
 [stackoverflow-url]: https://stackoverflow.com/users/16454242/hayk-davtyan?tab=profile
+
+
+## Practitioner's note
+
+### Task 2 note
+
+I have tried the task 2 with help of ChatGPT as the following steps:
+
+1. Create a `load-balancer/apps.conf` like: 
+
+```nginx
+  server {
+    listen 3000;
+    location / {
+        proxy_pass http://red-app:80;
+    }
+}
+
+server{
+   listen 4000;
+   location / {
+        proxy_pass http://yellow-app:80;
+   } 
+}
+
+server {
+    listen 5000;
+    location / {
+        proxy_pass http://green-app:80;
+    }
+}
+
+```
+
+2. Create a Dockerfile `load-balancer/Dockerfile`: 
+
+```docker 
+FROM nginx:1.21
+RUN rm /etc/nginx/conf.d/default.conf
+COPY ./apps.conf /etc/nginx/conf.d/
+EXPOSE 3000 4000 50000
+```
+
+3. Create a network named `traffic-light` by this command:
+
+```bash
+docker network create \
+  --driver=bridge \
+  --subnet=172.20.0.0/16 \
+  --gateway=172.20.0.1 \
+  traffic-light
+```
+
+4. Run all 3 app containers as their image's names are: 
+
+```bash
+docker run -d --name red-app --network traffic-light trafficlight/red:v1.0
+docker run -d --name yellow-app --network traffic-light trafficlight/yellow:v1.0
+docker run -d --name green-app --network traffic-light trafficlight/green:v1.0
+```
+
+5. Build Nginx proxy image:
+
+```bash
+cd nginx-proxy
+docker build -t traffic-proxy .
+```
+
+6. Run the Nginx proxy container:
+```bash
+docker run -d \
+  --name nginx-proxy \
+  --network traffic-light \
+  -p 3000:3000 -p 4000:4000 -p 5000:5000 \
+  traffic-proxy
+```
+
+### My questions:
+
+1. Why it is 3000:3000 ? in ngginx proxy container command ? All app containers is 80 port ?
+
+2. I could not remember all of these commands. Well there must another the way to do this may be `docker-compose`.
+
+3. What happens when i have to change the proxy config ? build another image and run a container again ? Pretty dumb right ?
+
