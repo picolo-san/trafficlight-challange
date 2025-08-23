@@ -234,3 +234,57 @@ docker run -d \
 
 3. What happens when i have to change the proxy config ? build another image and run a container again ? Pretty dumb right ?
 
+### Task 3 note: 
+
+1. I have create a file `docker-compose.yml`: 
+
+```docker
+services:
+  red-app:
+    build:
+      context: ./red
+      dockerfile: ./Dockerfile
+    image: red-app:latest
+    networks:
+      - traffic-light
+  green-app:
+    build: 
+      context: ./green
+      dockerfile: ./Dockerfile
+    image: green-app:latest
+    networks:
+      - traffic-light
+  yellow-app:
+    build:
+      context: ./yellow
+      dockerfile: ./Dockerfile
+    image: yellow-app:latest
+    networks: 
+      - traffic-light
+  ngixn-load-balancer:
+    build:
+      context: ./load-balancer
+      dockerfile: ./Dockerfile
+    image: ngixn-load-balancer
+    networks:
+      - traffic-light   
+    ports:
+      - 3000:3000
+      - 4000:4000
+      - 5000:5000
+networks:
+  traffic-light:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1
+```
+
+2. Compare the task 2 steps to the it:
+
+
+
+### Questions and my thought: 
+
+1. Docker compose can mimic the steps in task2 pefectly and so write a docker-compose.yml just like you are define stesp for computer to run it by services by itself.

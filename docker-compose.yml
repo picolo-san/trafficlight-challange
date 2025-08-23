@@ -1,0 +1,40 @@
+services:
+  red-app:
+    build:
+      context: ./red
+      dockerfile: ./Dockerfile
+    image: red-app:latest
+    networks:
+      - traffic-light
+  green-app:
+    build: 
+      context: ./green
+      dockerfile: ./Dockerfile
+    image: green-app:latest
+    networks:
+      - traffic-light
+  yellow-app:
+    build:
+      context: ./yellow
+      dockerfile: ./Dockerfile
+    image: yellow-app:latest
+    networks: 
+      - traffic-light
+  ngixn-load-balancer:
+    build:
+      context: ./load-balancer
+      dockerfile: ./Dockerfile
+    image: ngixn-load-balancer
+    networks:
+      - traffic-light   
+    ports:
+      - 3000:3000
+      - 4000:4000
+      - 5000:5000
+networks:
+  traffic-light:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1
